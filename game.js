@@ -62,7 +62,10 @@
   const UPKEEP_PER_SEAT = 2; // ...+ $2 per kursi (kapasitas) kereta
   const UPKEEP_TRACK_DIV = 50; // ...+ harga rel semua jalur ÷ 50 (2% per hari; ikut pengali medan)
   const PRICE_GROWTH = 1.5;  // harga kereta & gerbong naik 1,5× setiap kali membeli (per jalur)
-  const START_MONEY = 1500;
+  // Kas awal per peta Indonesia (1–7). Hasil simulasi bot yang bermain jujur: di bawah ini permainan selalu kalah
+  // sebelum semua kota tersambung; angka di bawah ≈ batas aman bot + margin ±25% untuk pemain manusia.
+  // Satu Jawa & Random memakai angka peta terakhir.
+  const START_MONEY_BY_LEVEL = [0, 5000, 8000, 18000, 28000, 30000, 32000, 38000];
   const SPEEDS = [0.25, 0.5, 1, 2, 3]; // tombol keyboard 1..5; bawaan = 1× (tingkat ke-3)
   const MAX_ZOOM = 6;        // zoom maksimal relatif terhadap tampilan seluruh wilayah
   const MIN_ZOOM = 0.75;     // sedikit di bawah 1 supaya skala bisa dipertahankan saat panel bawah membesar/mengecil
@@ -954,7 +957,7 @@
     S = {
       seed, rng: mulberry32(seed), level, mode, free, jawa,
       target: jawa ? JAWA_CITIES.length : free ? ALL_CITIES.length : mapCities(level),
-      t: 0, day: 1, money: START_MONEY + (level - 1) * 1000, earned: 0, population: 0, satisfaction: 100,
+      t: 0, day: 1, money: START_MONEY_BY_LEVEL[level], earned: 0, population: 0, satisfaction: 100,
       cities: [], lines: [], trains: [], dist: [], segMap: new Map(), connected: [], largest: 0,
       nextCityAt: 14, speed: 1, paused: false, started: false, over: false,
       won: false, winChoice: false, relaxed: false,
