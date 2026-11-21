@@ -62,10 +62,8 @@
   const UPKEEP_PER_SEAT = 2; // ...+ $2 per kursi (kapasitas) kereta
   const UPKEEP_TRACK_DIV = 50; // ...+ harga rel semua jalur ÷ 50 (2% per hari; ikut pengali medan)
   const PRICE_GROWTH = 1.5;  // harga kereta & gerbong naik 1,5× setiap kali membeli (per jalur)
-  // Kas awal per peta Indonesia (1–7). Hasil simulasi bot yang bermain jujur: di bawah ini permainan selalu kalah
-  // sebelum semua kota tersambung; angka di bawah ≈ batas aman bot + margin ±25% untuk pemain manusia.
-  // Satu Jawa & Random memakai angka peta terakhir.
-  const START_MONEY_BY_LEVEL = [0, 5000, 8000, 18000, 28000, 30000, 32000, 38000];
+  // Kas awal per peta Indonesia (1–7), ditetapkan pemilik game. Satu Jawa & Random memakai angka peta terakhir.
+  const START_MONEY_BY_LEVEL = [0, 2000, 4000, 10000, 15000, 16000, 17000, 20000];
   const SPEEDS = [0.25, 0.5, 1, 2, 3]; // tombol keyboard 1..5; bawaan = 1× (tingkat ke-3)
   const MAX_ZOOM = 6;        // zoom maksimal relatif terhadap tampilan seluruh wilayah
   const MIN_ZOOM = 0.75;     // sedikit di bawah 1 supaya skala bisa dipertahankan saat panel bawah membesar/mengecil
@@ -2258,42 +2256,21 @@
       tip.style.top = Math.min(mouse.cy + 14, window.innerHeight - tip.offsetHeight - 8) + 'px';
       return;
     }
-    const cap = SIZE_CAP[c.size];
-    const noRoute = c.wait.filter((p) => !isFinite(D(c.id, p.dest))).length;
-    const counts = {};
-    for (const p of c.wait) counts[p.dest] = (counts[p.dest] || 0) + 1;
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3)
-      .map(([id, n]) => `${S.cities[id].name} (${n})`).join(', ');
-    const lines = S.lines.filter((l) => l.stations.includes(c.id)).map((l) => l.name).join(', ');
-    // (kunjungan/syarat level berikutnya); Kampung belum bisa naik lewat kunjungan, Kapital sudah tertinggi
-    // kalau kuota level berikutnya sudah habis (5 Kota Global / 1 Kapital), tulis "kuota penuh"
-    // kenaikan alami dihitung dari level alami (base); level dari 🏫 Sekolah / 🏛️ Istana ditandai terpisah
-    const visits = (c.base === 0 ? 'belum terhubung' : c.base >= MAX_LEVEL ? `${c.visits}`
-      : `${c.visits}/${GROW_AT[c.base]}` + (levelFull(c.base + 1) ? ` · ${SIZE_NAME[c.base + 1]} sudah ${LEVEL_LIMIT[c.base + 1]}` : '')) +
-      (c.size !== c.base ? ` · level alami ${LEVEL_CODE[c.base]}` : '');
-    const appeal = crowdFactor(c);
-    // Contoh:
-    //   Padang: II Desa (63/120)
-    //   Populasi: 9/16 (14)          ← menunggu/kapasitas (populasi)
-    //   Medan (4), Jambi (3), Bengkulu (2)
-    //   Belum ada rute: 2
-    //   Terlalu padat: minat dikunjungi 79%
-    //   Jalur: Merah, Kuning
-    tip.textContent = `${c.name}: ${LEVEL_CODE[c.size]} ${SIZE_NAME[c.size]} (${visits})` +
-      (S.jawa ? `\n${c.kab ? `Ibu kota ${c.kab}` : c.region === 'jakarta' ? 'Ibu kota negara' : `Kota ${c.name}`}, ${regionName(c.region)}` : '') +
-      `\nPopulasi: ${c.wait.length}/${cap} (${c.pop})` +
-      (top ? `\n${top}` : '') +
-      (noRoute ? `\nBelum ada rute: ${noRoute}` : '') +
-      (appeal < 1 ? `\nTerlalu padat: minat dikunjungi ${Math.round(appeal * 100)}%` : '') +
-      `\nJalur: ${lines || 'belum terhubung'}` +
-      (isFestival(c) ? `\n🎉 Festival sampai hari ${S.festival.until - 1}: bonus jalur +${festivalBonus().toFixed(2)}` : '') +
-      S.landmarks.filter((l) => l.city === c.id).map((l) => `\n${LANDMARKS[l.i][0]} ${LANDMARKS[l.i][1]}: ${LM_DESC[l.i].replace('Kota terdekat: ', '')}`).join('') +
-      (lmGlobal(LM.KEMAH) && lmAny(c) ? '\n🏕️ Perkemahan: efek Taman & Air Mancur aktif' : '');
+    // satu baris saja (tidak menutupi harga rel yang ditampilkan di sebelah kursor): Nama Lv (Populasi)
+    tip.textContent = `${c.name} ${LEVEL_CODE[c.size]} (${c.pop})${isFestival(c) ? ' 🎉' : ''}`;
     tip.hidden = false;
-    const tx = Math.min(mouse.cx + 14, window.innerWidth - tip.offsetWidth - 8);
-    const ty = Math.min(mouse.cy + 14, window.innerHeight - tip.offsetHeight - 8);
-    tip.style.left = tx + 'px';
-    tip.style.top = ty + 'px';
+    let tx = mouse.cx + 14, ty = mouse.cy + 14;
+    const BL = S.selected;
+    if (S.building && BL && BL.stations.length) {
+      // saat memasang rel: taruh tooltip di sisi kota yang menjauhi garis rel, supaya tidak menutupi label harga di tengah garis
+      const from = S.cities[S.buildEnd === 'head' ? BL.stations[0] : BL.stations[BL.stations.length - 1]];
+      const dx = c.x - from.x, dy = c.y - from.y, len = Math.hypot(dx, dy) || 1;
+      const sx = c.x * view.scale + view.ox, sy = c.y * view.scale + view.oy, off = 26 * UI;
+      tx = dx >= 0 ? sx + off : sx - off - tip.offsetWidth;
+      ty = sy + (dy / len) * off - tip.offsetHeight / 2;
+    }
+    tip.style.left = Math.max(4, Math.min(tx, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(4, Math.min(ty, window.innerHeight - tip.offsetHeight - 8)) + 'px';
   }
 
   function applyView() {
