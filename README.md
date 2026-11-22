@@ -28,6 +28,7 @@ Kas awal ditetapkan pemilik game. Satu Jawa dan Random memakai angka Indonesia 7
 
 **Satu Jawa**: peta Pulau Jawa saja (dengan Madura), berisi **114 kota**: 29 kota otonom, 84 ibu kota kabupaten, dan Jakarta.
 - DKI Jakarta digabung menjadi satu kota "Jakarta": kelima kota administrasinya hanya berjarak beberapa km, dan Kepulauan Seribu ada di laut.
+- Tooltip kota: saat kursor di atas kota di luar mode memasang rel, tooltipnya lengkap (level, kunjungan, antrean, jalur, efek landmark). Saat sedang memasang rel, tooltipnya hanya satu baris `Nama Lv (Populasi)` dan diletakkan di sisi kota yang menjauhi garis rel, supaya label harga rel tidak tertutup.
 - Kabupaten yang ibu kotanya bernama lain memakai nama ibu kotanya, misalnya Kab. Bogor → Cibinong, Kab. Bandung → Soreang, Kab. Malang → Kepanjen. Tooltip kota menampilkan kabupaten dan provinsinya.
 - Permainan dimulai di sekitar salah satu kota besar yang diundi (Jakarta, Bandung, Semarang, Yogyakarta, Surabaya, atau Malang), dengan dua kota terdekatnya. Setelah itu kota muncul dari yang dekat dengan kota yang sudah ada (acak di antara 3 terdekat), dan lebih rapat daripada peta Indonesia (setiap 10 detik + 0,12 detik per kota yang sudah ada).
 - Skala peta ±4,9× lebih rapat daripada peta Indonesia (1 piksel ≈ 0,25 km), sehingga batas kereta menjadi **1 kereta per 100 km** rel. Harga dan perawatan rel per piksel sama dengan peta Indonesia.

@@ -2256,8 +2256,42 @@
       tip.style.top = Math.min(mouse.cy + 14, window.innerHeight - tip.offsetHeight - 8) + 'px';
       return;
     }
-    // satu baris saja (tidak menutupi harga rel yang ditampilkan di sebelah kursor): Nama Lv (Populasi)
-    tip.textContent = `${c.name} ${LEVEL_CODE[c.size]} (${c.pop})${isFestival(c) ? ' 🎉' : ''}`;
+    if (S.building) {
+      // saat memasang rel: satu baris saja (tidak menutupi harga rel di tengah garis): Nama Lv (Populasi)
+      tip.textContent = `${c.name} ${LEVEL_CODE[c.size]} (${c.pop})${isFestival(c) ? ' 🎉' : ''}`;
+    } else {
+      const cap = SIZE_CAP[c.size];
+      const noRoute = c.wait.filter((p) => !isFinite(D(c.id, p.dest))).length;
+      const counts = {};
+      for (const p of c.wait) counts[p.dest] = (counts[p.dest] || 0) + 1;
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([id, n]) => `${S.cities[id].name} (${n})`).join(', ');
+      const lines = S.lines.filter((l) => l.stations.includes(c.id)).map((l) => l.name).join(', ');
+      // (kunjungan/syarat level berikutnya); Kampung belum bisa naik lewat kunjungan, Kapital sudah tertinggi
+      // kalau kuota level berikutnya sudah habis (5 Kota Global / 1 Kapital), tulis "kuota penuh"
+      // kenaikan alami dihitung dari level alami (base); level dari 🏫 Sekolah / 🏛️ Istana ditandai terpisah
+      const visits = (c.base === 0 ? 'belum terhubung' : c.base >= MAX_LEVEL ? `${c.visits}`
+        : `${c.visits}/${GROW_AT[c.base]}` + (levelFull(c.base + 1) ? ` · ${SIZE_NAME[c.base + 1]} sudah ${LEVEL_LIMIT[c.base + 1]}` : '')) +
+        (c.size !== c.base ? ` · level alami ${LEVEL_CODE[c.base]}` : '');
+      const appeal = crowdFactor(c);
+      // Contoh:
+      //   Padang: II Desa (63/120)
+      //   Populasi: 9/16 (14)          ← menunggu/kapasitas (populasi)
+      //   Medan (4), Jambi (3), Bengkulu (2)
+      //   Belum ada rute: 2
+      //   Terlalu padat: minat dikunjungi 79%
+      //   Jalur: Merah, Kuning
+      tip.textContent = `${c.name}: ${LEVEL_CODE[c.size]} ${SIZE_NAME[c.size]} (${visits})` +
+        (S.jawa ? `\n${c.kab ? `Ibu kota ${c.kab}` : c.region === 'jakarta' ? 'Ibu kota negara' : `Kota ${c.name}`}, ${regionName(c.region)}` : '') +
+        `\nPopulasi: ${c.wait.length}/${cap} (${c.pop})` +
+        (top ? `\n${top}` : '') +
+        (noRoute ? `\nBelum ada rute: ${noRoute}` : '') +
+        (appeal < 1 ? `\nTerlalu padat: minat dikunjungi ${Math.round(appeal * 100)}%` : '') +
+        `\nJalur: ${lines || 'belum terhubung'}` +
+        (isFestival(c) ? `\n🎉 Festival sampai hari ${S.festival.until - 1}: bonus jalur +${festivalBonus().toFixed(2)}` : '') +
+        S.landmarks.filter((l) => l.city === c.id).map((l) => `\n${LANDMARKS[l.i][0]} ${LANDMARKS[l.i][1]}: ${LM_DESC[l.i].replace('Kota terdekat: ', '')}`).join('') +
+        (lmGlobal(LM.KEMAH) && lmAny(c) ? '\n🏕️ Perkemahan: efek Taman & Air Mancur aktif' : '');
+    }
     tip.hidden = false;
     let tx = mouse.cx + 14, ty = mouse.cy + 14;
     const BL = S.selected;
