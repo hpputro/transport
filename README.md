@@ -15,12 +15,12 @@ Sambungkan **semua ibu kota provinsi** di peta dalam satu jaringan. Kota muncul 
 | Peta | Wilayah baru | Jumlah kota | Jalur maksimal | Kas awal |
 |---|---|---|---|---|
 | 1 | Sumatra | 10 | 4 | $2.000 |
-| 2 | + Jawa | 16 | 6 | $4.000 |
-| 3 | + Sulawesi | 22 | 8 | $10.000 |
-| 4 | + Papua | 28 | 10 | $15.000 |
-| 5 | + Kalimantan | 33 | 12 | $16.000 |
-| 6 | + Bali & Nusa Tenggara | 36 | 14 | $17.000 |
-| 7 | + Maluku | 38 (semua) | 15 (semua) | $20.000 |
+| 2 | + Jawa | 16 | 6 | $3.000 |
+| 3 | + Sulawesi | 22 | 8 | $6.000 |
+| 4 | + Papua | 28 | 10 | $10.000 |
+| 5 | + Kalimantan | 33 | 12 | $11.000 |
+| 6 | + Bali & Nusa Tenggara | 36 | 14 | $12.000 |
+| 7 | + Maluku | 38 (semua) | 15 (semua) | $15.000 |
 
 Kas awal ditetapkan pemilik game. Satu Jawa dan Random memakai angka Indonesia 7.
 
@@ -32,12 +32,12 @@ Kas awal ditetapkan pemilik game. Satu Jawa dan Random memakai angka Indonesia 7
 - Kabupaten yang ibu kotanya bernama lain memakai nama ibu kotanya, misalnya Kab. Bogor → Cibinong, Kab. Bandung → Soreang, Kab. Malang → Kepanjen. Tooltip kota menampilkan kabupaten dan provinsinya.
 - Permainan dimulai di sekitar salah satu kota besar yang diundi (Jakarta, Bandung, Semarang, Yogyakarta, Surabaya, atau Malang), dengan dua kota terdekatnya. Setelah itu kota muncul dari yang dekat dengan kota yang sudah ada (acak di antara 3 terdekat), dan lebih rapat daripada peta Indonesia (setiap 10 detik + 0,12 detik per kota yang sudah ada).
 - Skala peta ±4,9× lebih rapat daripada peta Indonesia (1 piksel ≈ 0,25 km), sehingga batas kereta menjadi **1 kereta per 100 km** rel. Harga dan perawatan rel per piksel sama dengan peta Indonesia.
-- Aturan jalur dan kas awal sama dengan Indonesia 7 (maks. 15 jalur, $20.000).
+- Aturan jalur dan kas awal sama dengan Indonesia 7 (maks. 15 jalur, $15.000).
 - Ujung Lampung dan Bali barat digambar abu-abu (luar wilayah, rel ×2). Pegunungan: Halimun–Salak, Gede–Pangrango, pegunungan Bandung, Ciremai, Slamet, Dieng–Sindoro–Sumbing, Merapi–Merbabu, Lawu, Muria, Gunung Sewu, Wilis, Kelud–Kawi, Arjuno, Bromo–Semeru, Argopuro, dan Raung–Ijen.
 - Karena kotanya rapat, nama kota yang akan menimpa nama kota yang lebih penting tidak digambar. Urutan pentingnya: kota besar, lalu level, lalu populasi. Nama itu muncul lagi saat peta di-zoom.
 - Warna grafik menurut provinsi: oranye Banten, hitam DKI Jakarta, hijau Jawa Barat, merah Jawa Tengah, ungu DI Yogyakarta, biru Jawa Timur. Rekor Satu Jawa disimpan terpisah.
 
-**Random** (dulu Peta Bebas): pulau-pulau acak yang berbeda setiap permainan (bukan peta Indonesia), dengan ke-38 ibu kota provinsi muncul bertahap di posisi acak, menyebar dari tengah peta. Aturan jalur dan kas awal sama dengan Peta 7 (maks. 15 jalur, $20.000). Menang kalau semua 38 kota terhubung; setelah itu bisa main lagi dengan peta acak baru atau tetap di peta ini (mode santai). Rekornya disimpan terpisah.
+**Random** (dulu Peta Bebas): pulau-pulau acak yang berbeda setiap permainan (bukan peta Indonesia), dengan ke-38 ibu kota provinsi muncul bertahap di posisi acak, menyebar dari tengah peta. Aturan jalur dan kas awal sama dengan Peta 7 (maks. 15 jalur, $15.000). Menang kalau semua 38 kota terhubung; setelah itu bisa main lagi dengan peta acak baru atau tetap di peta ini (mode santai). Rekornya disimpan terpisah.
 
 **Urutan munculnya kota**
 - Setiap peta dimulai di wilayah yang baru ditambahkan: kota pertama acak, lalu kota terdekat di pulau yang sama, sampai 3 kota. Peta 7 dimulai dengan 2 kota karena Maluku hanya punya 2 ibu kota.

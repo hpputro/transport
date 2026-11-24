@@ -63,7 +63,7 @@
   const UPKEEP_TRACK_DIV = 50; // ...+ harga rel semua jalur ÷ 50 (2% per hari; ikut pengali medan)
   const PRICE_GROWTH = 1.5;  // harga kereta & gerbong naik 1,5× setiap kali membeli (per jalur)
   // Kas awal per peta Indonesia (1–7), ditetapkan pemilik game. Satu Jawa & Random memakai angka peta terakhir.
-  const START_MONEY_BY_LEVEL = [0, 2000, 4000, 10000, 15000, 16000, 17000, 20000];
+  const START_MONEY_BY_LEVEL = [0, 2000, 3000, 6000, 10000, 11000, 12000, 15000];
   const SPEEDS = [0.25, 0.5, 1, 2, 3]; // tombol keyboard 1..5; bawaan = 1× (tingkat ke-3)
   const MAX_ZOOM = 6;        // zoom maksimal relatif terhadap tampilan seluruh wilayah
   const MIN_ZOOM = 0.75;     // sedikit di bawah 1 supaya skala bisa dipertahankan saat panel bawah membesar/mengecil
