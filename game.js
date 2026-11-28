@@ -74,6 +74,10 @@
   const SIZE_NAME = ['Kampung', 'Dusun', 'Desa', 'Distrik', 'Kota Praja', 'Kotamadya', 'Kota Besar', 'Metropolitan', 'Megapolitan', 'Kota Global', 'Kapital'];
   const SIZE_CAP = [0, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
   const SIZE_R = [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28];
+  // bulatan kota diberi warna tipis (10%) untuk level tertinggi: Megapolitan kuning, Kota Global jingga, Kapital merah
+  const LEVEL_TINT = 0.1;
+  const tint = (rgb) => '#' + rgb.map((v) => Math.round(255 - (255 - v) * LEVEL_TINT).toString(16).padStart(2, '0')).join('');
+  const LEVEL_FILL = { 8: tint([245, 196, 0]), 9: tint([243, 112, 33]), 10: tint([230, 57, 70]) };
   const MAX_LEVEL = SIZE_NAME.length - 1;
   // total kunjungan untuk naik dari level i ke i+1 (selisih antarlevel = 5 × kapasitas level itu);
   // Kampung → Dusun bukan lewat kunjungan, tapi saat kota tersambung jalur
@@ -964,7 +968,7 @@
       festival: null,    // { id, from, until }: kota festival, berlangsung dari hari `from` sampai sebelum hari `until`
       festivalDone: [],  // kota yang sudah mendapat giliran festival pada putaran ini
       landmarks: [],     // landmark terpasang: { i (indeks LANDMARKS), x, y, city (kota terdekat saat dipasang) }
-      lmQueue: LANDMARKS.map((_, i) => i), // antrean chip stiker; landmark yang dihapus masuk paling belakang
+      lmPick: 0,         // landmark yang sedang dipilih di chip (bisa diganti dengan segitiga ▲ ▼)
       lmCity: new Map(), // id kota → Set indeks landmark yang mempengaruhinya
       lmAll: new Set(),  // indeks landmark yang sedang terpasang
       placing: false,    // sedang memilih tempat untuk landmark berikutnya
@@ -1488,7 +1492,7 @@
    * memperbarui teks, warna, dan kelasnya. Sebelumnya semua tombol dibongkar & dibuat ulang tiap perubahan jalur.
    */
   const chipEls = [];
-  let stickerEl = null;
+  let stickerEl = null, stickerUp = null, stickerDown = null;
   function buildChips() {
     const box = $('chips');
     for (let i = 0; i < LINE_COLORS.length; i++) {
@@ -1506,7 +1510,9 @@
       box.appendChild(b);
       chipEls.push(b);
     }
-    // chip stiker landmark: menampilkan landmark berikutnya (yang termurah yang belum terpasang)
+    // chip landmark (kotak) + segitiga ▲ ▼ untuk memilih landmark mana saja yang belum terpasang
+    const stickerBox = document.createElement('div');
+    stickerBox.className = 'sticker-box';
     stickerEl = document.createElement('button');
     stickerEl.addEventListener('click', () => {
       if (blocked()) return;
@@ -1519,7 +1525,19 @@
       S.placing = true;
       refreshUi();
     });
-    box.appendChild(stickerEl);
+    const nav = document.createElement('div');
+    nav.className = 'sticker-nav';
+    const mkNav = (label, dir, title) => {
+      const b = document.createElement('button');
+      b.textContent = label; b.title = title;
+      b.addEventListener('click', () => { if (blocked()) return; cycleLandmark(dir); refreshUi(); });
+      nav.appendChild(b);
+      return b;
+    };
+    stickerUp = mkNav('▲', -1, 'Landmark sebelumnya');
+    stickerDown = mkNav('▼', 1, 'Landmark berikutnya');
+    stickerBox.append(stickerEl, nav);
+    box.appendChild(stickerBox);
   }
   /** Ubah properti DOM hanya kalau nilainya berbeda (menghindari kerja tata letak yang tidak perlu). */
   const setIf = (obj, key, val) => { if (obj[key] !== val) obj[key] = val; };
@@ -1548,15 +1566,26 @@
       const [icon, name] = LANDMARKS[li];
       setIf(s, 'className', 'chip sticker' + (S.placing ? ' sel' : ''));
       setIf(s, 'textContent', icon);
-      setIf(s, 'title', `${name} · $${landmarkPrice(li).toLocaleString('id-ID')} — ${LM_DESC[li]}. Klik, lalu klik di daratan untuk memasang (berlaku untuk kota terdekat). Klik dua kali landmark di peta untuk menghapusnya.`);
+      setIf(s, 'title', `${name} · $${landmarkPrice(li).toLocaleString('id-ID')} — ${LM_DESC[li]}`);
     }
   }
 
   // ---- stiker landmark ----
   let lmTap = null; // ketukan pertama pada landmark (untuk mendeteksi klik dua kali)
-  /** Landmark berikutnya di antrean chip, atau -1 kalau semuanya sudah terpasang. */
+  /** Indeks landmark yang belum terpasang, urut dari harga termurah (urutan awal). */
+  const availableLandmarks = () => LANDMARKS.map((_, i) => i).filter((i) => !S.landmarks.some((l) => l.i === i));
+  /** Landmark yang sedang dipilih di chip, atau -1 kalau semuanya sudah terpasang. */
   function nextLandmark() {
-    return S.lmQueue.length ? S.lmQueue[0] : -1;
+    const av = availableLandmarks();
+    if (!av.length) return -1;
+    return av.includes(S.lmPick) ? S.lmPick : av[0];
+  }
+  /** Pilih landmark sebelumnya (dir = −1) / berikutnya (dir = +1) di antara yang belum terpasang, berputar. */
+  function cycleLandmark(dir) {
+    const av = availableLandmarks();
+    if (!av.length) return;
+    const k = av.indexOf(nextLandmark());
+    S.lmPick = av[(k + dir + av.length) % av.length];
   }
   // ---- efek landmark ----
   const lmAt = (c, k) => { const set = S.lmCity.get(c.id); return !!set && set.has(k); };
@@ -1629,8 +1658,10 @@
     S.money -= price;
     const c = nearestCity(p);
     S.landmarks.push({ i: li, x: p.x, y: p.y, city: c.id });
-    S.lmQueue.shift();
     S.placing = false;
+    // pilihan chip pindah ke landmark berikutnya yang belum terpasang (setelah yang baru dipasang), berputar
+    const av = availableLandmarks();
+    S.lmPick = av.find((i) => i > li) ?? av[0] ?? 0;
     if (li === LM.POLISI) c.wait = []; // titik mati: antreannya bubar
     rebuildLandmarks();
     S.particles.push({ x: p.x, y: p.y - 22, text: `-$${price.toLocaleString('id-ID')}`, life: 1.2, color: '#b3261e' });
@@ -1641,9 +1672,8 @@
   /** Hapus landmark (tanpa uang kembali); ikonnya kembali ke chip stiker. */
   function removeLandmark(lm) {
     S.landmarks = S.landmarks.filter((l) => l !== lm);
-    S.lmQueue.push(lm.i); // masuk antrean chip paling belakang (supaya bisa bergantian)
-    rebuildLandmarks();
-    toast(`${LANDMARKS[lm.i][0]} ${LANDMARKS[lm.i][1]} dihapus, efeknya hilang; ikonnya masuk antrean chip paling belakang`);
+    rebuildLandmarks(); // landmark yang dihapus kembali ke urutan awalnya di daftar pilihan chip
+    toast(`${LANDMARKS[lm.i][0]} ${LANDMARKS[lm.i][1]} dihapus, efeknya hilang`);
     refreshUi();
   }
   function drawLandmarks() {
@@ -2230,7 +2260,7 @@
       // jumlah kota dalam jaringan terbesar / target kota peta ini
       $('s-conn').textContent = `${S.largest}/${S.target} kota`;
       $('s-conn').title = `Kota terhubung dalam satu jaringan. ${S.cities.length} dari ${S.target} kota sudah muncul.`;
-      $('s-sat-lbl').textContent = S.relaxed ? 'Kepuasan (aman)' : lmGlobal(LM.RS) ? 'Kepuasan (🏥 aman)' : 'Kepuasan';
+      $('s-sat-lbl').textContent = (S.relaxed ? 'Kepuasan (aman)' : lmGlobal(LM.RS) ? 'Kepuasan (🏥 aman)' : 'Kepuasan') + ` ${Math.round(clamp(S.satisfaction, 0, 100))}%`;
       $('b-next').hidden = !((S.relaxed || S.challenge) && !S.free && !S.jawa && S.level < LAST_MAP);
       $('b-next').textContent = mapButtonLabel(Math.min(S.level + 1, LAST_MAP));
       $('s-day').textContent = S.day;
@@ -2271,7 +2301,7 @@
       // kalau kuota level berikutnya sudah habis (5 Kota Global / 1 Kapital), tulis "kuota penuh"
       // kenaikan alami dihitung dari level alami (base); level dari 🏫 Sekolah / 🏛️ Istana ditandai terpisah
       const visits = (c.base === 0 ? 'belum terhubung' : c.base >= MAX_LEVEL ? `${c.visits}`
-        : `${c.visits}/${GROW_AT[c.base]}` + (levelFull(c.base + 1) ? ` · ${SIZE_NAME[c.base + 1]} sudah ${LEVEL_LIMIT[c.base + 1]}` : '')) +
+        : `${c.visits}/${GROW_AT[c.base]}`) +
         (c.size !== c.base ? ` · level alami ${LEVEL_CODE[c.base]}` : '');
       const appeal = crowdFactor(c);
       // Contoh:
@@ -2615,7 +2645,7 @@
     const L = S.selected;
     const onSel = L && L.stations.includes(c.id);
     if (jailed(c)) blit(circleSprite(6, '#c3c7cf', onSel ? L.color : '#5b6270', 2), X, Y); // 🚨 titik mati
-    else blit(circleSprite(r, '#fff', onSel ? L.color : '#1f2433', onSel ? 4.5 : 3), X, Y);
+    else blit(circleSprite(r, LEVEL_FILL[c.size] || '#fff', onSel ? L.color : '#1f2433', onSel ? 4.5 : 3), X, Y);
     if (S.building && L && L.stations.length) {
       const end = S.buildEnd === 'head' ? L.stations[0] : L.stations[L.stations.length - 1];
       if (end === c.id) {
