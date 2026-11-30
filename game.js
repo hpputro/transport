@@ -74,10 +74,9 @@
   const SIZE_NAME = ['Kampung', 'Dusun', 'Desa', 'Distrik', 'Kota Praja', 'Kotamadya', 'Kota Besar', 'Metropolitan', 'Megapolitan', 'Kota Global', 'Kapital'];
   const SIZE_CAP = [0, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
   const SIZE_R = [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28];
-  // bulatan kota diberi warna tipis (10%) untuk level tertinggi: Megapolitan kuning, Kota Global jingga, Kapital merah
-  const LEVEL_TINT = 0.1;
-  const tint = (rgb) => '#' + rgb.map((v) => Math.round(255 - (255 - v) * LEVEL_TINT).toString(16).padStart(2, '0')).join('');
-  const LEVEL_FILL = { 8: tint([245, 196, 0]), 9: tint([243, 112, 33]), 10: tint([230, 57, 70]) };
+  // bulatan kota level tertinggi diberi warna tipis: Megapolitan kuning 10%, Kota Global jingga 20%, Kapital merah 30%
+  const tint = (rgb, a) => '#' + rgb.map((v) => Math.round(255 - (255 - v) * a).toString(16).padStart(2, '0')).join('');
+  const LEVEL_FILL = { 8: tint([245, 196, 0], 0.1), 9: tint([243, 112, 33], 0.2), 10: tint([230, 57, 70], 0.3) };
   const MAX_LEVEL = SIZE_NAME.length - 1;
   // total kunjungan untuk naik dari level i ke i+1 (selisih antarlevel = 5 × kapasitas level itu);
   // Kampung → Dusun bukan lewat kunjungan, tapi saat kota tersambung jalur

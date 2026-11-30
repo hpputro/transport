@@ -97,7 +97,7 @@ Untuk aturan dengan pengecualian (Jawa → Sumatra), urutannya diundi 50-50 di a
   - Titik merah: tujuannya belum terhubung ke jaringan.
 - **Pendapatan**: tarif = $10 + $5 × jumlah stasiun yang dilewati.
 - **Biaya perawatan harian** (ditagih setiap pergantian hari): kereta = jumlah kereta × $20 + total kapasitas kereta × $2; jalur = total harga rel semua jalur ÷ 50 (2% dari harga beli per hari, jadi ikut pengali medan: per 100 km ±$1,14/hari di daratan, $2,27 luar negeri, $3,41 pegunungan, $4,54 laut/danau; di medan apa pun perawatan menyamai harga beli setelah 50 hari). Rel yang diputus atau jalur yang dihapus tidak lagi dirawat. Notifikasinya menampilkan rinciannya, misalnya "perawatan −$228 (kereta $224 + jalur $4)".
-- **Warna bulatan kota** (tipis, 10%): Megapolitan kuning, Kota Global jingga, Kapital merah. Label "Kepuasan" di HUD atas menampilkan persennya.
+- **Warna bulatan kota** (tipis): Megapolitan kuning 10%, Kota Global jingga 20%, Kapital merah 30%. Label "Kepuasan" di HUD atas menampilkan persennya.
 - **Status kota** (tampil di tooltip kota):
   - **Dikunjungi**: jumlah penumpang yang turun di kota itu, baik yang sampai tujuan maupun yang transit pindah jalur. Penumpang yang hanya lewat di dalam kereta tidak dihitung. Ini syarat naik level (lihat tabel di bawah). Kota transit yang ramai naik level lebih cepat.
   - **Populasi**: jumlah penumpang yang diantar ke kota itu sebagai tujuan akhir. Populasi semua kota dijumlahkan menjadi **populasi negara** (HUD atas), yang jadi skor permainan.
