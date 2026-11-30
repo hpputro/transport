@@ -60,7 +60,10 @@
   const KM_PER_TRAIN_JAWA = 100; // peta Satu Jawa ±4,9× lebih rapat, jadi 1 kereta per 100 km
   const UPKEEP = 20;         // perawatan harian: $20 per kereta
   const UPKEEP_PER_SEAT = 2; // ...+ $2 per kursi (kapasitas) kereta
-  const UPKEEP_TRACK_DIV = 50; // ...+ harga rel semua jalur ÷ 50 (2% per hari; ikut pengali medan)
+  // perawatan rel per hari = harga beli × (2% + kenaikan harian × (hari − 1)); kenaikan per hari menurut medan ruas:
+  // darat +0,1%, gunung +0,2%, air (laut/danau) +0,3% dari harga beli. Negara tetangga dihitung darat.
+  const UPKEEP_TRACK_BASE = 0.02;
+  const TRACK_RISE = [0.001, 0.002, 0.003]; // [darat, gunung, air]
   const PRICE_GROWTH = 1.5;  // harga kereta & gerbong naik 1,5× setiap kali membeli (per jalur)
   // Kas awal per peta Indonesia (1–7), ditetapkan pemilik game. Satu Jawa & Random memakai angka peta terakhir.
   const START_MONEY_BY_LEVEL = [0, 2000, 3000, 6000, 10000, 11000, 12000, 15000];
@@ -355,6 +358,18 @@
   }
 
   /** Biaya rel antar dua titik: jarak × pengali medan (darat 1, negara tetangga 2, gunung 2.5, laut 4). */
+  /** Porsi biaya ruas a→b menurut medan [darat, gunung, air] (jumlah = 1); dipakai untuk perawatan rel yang naik tiap hari. */
+  function terrainShares(a, b) {
+    const d = dist(a, b), n = Math.max(1, Math.ceil(d / 8)), w = [0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const ty = terrainAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+      w[ty === WATER ? 2 : ty === MOUNT ? 1 : 0] += ty === WATER ? 4 : ty === MOUNT ? 3 : ty === FOREIGN ? 2 : 1;
+    }
+    const tot = w[0] + w[1] + w[2];
+    return w.map((x) => x / tot);
+  }
+
   function segCost(a, b) {
     const d = dist(a, b);
     const n = Math.max(1, Math.ceil(d / 8));
@@ -685,11 +700,21 @@
   /**
    * Biaya perawatan harian:
    *   kereta = jumlah kereta × $20 + total kapasitas kereta × $2
-   *   jalur  = total harga rel semua jalur ÷ 50 (rel di laut/gunung lebih mahal dirawat)
+   *   jalur  = harga beli tiap ruas × (2% + naik per hari menurut medan: darat 0,1%, gunung 0,2%, air 0,3%) × (hari − 1)
    */
   function upkeepCost() {
     const trains = S.trains.length * UPKEEP + S.trains.reduce((a, t) => a + t.line.cap, 0) * UPKEEP_PER_SEAT;
-    const lines = Math.round(S.lines.reduce((a, L) => a + L.segCosts.reduce((x, c) => x + c, 0), 0) / UPKEEP_TRACK_DIV);
+    let track = 0;
+    for (const L of S.lines) {
+      for (let k = 0; k + 1 < L.stations.length; k++) {
+        const key = L.stations[k] + '-' + L.stations[k + 1];
+        let sh = S.shareCache.get(key);
+        if (!sh) { sh = terrainShares(S.cities[L.stations[k]], S.cities[L.stations[k + 1]]); S.shareCache.set(key, sh); }
+        const rate = sh.reduce((a, x, i) => a + x * (UPKEEP_TRACK_BASE + TRACK_RISE[i] * (S.day - 1)), 0);
+        track += (L.segCosts[k] || 0) * rate;
+      }
+    }
+    const lines = Math.round(track);
     return { trains, lines, total: trains + lines };
   }
 
@@ -966,6 +991,7 @@
       particles: [],
       festival: null,    // { id, from, until }: kota festival, berlangsung dari hari `from` sampai sebelum hari `until`
       festivalDone: [],  // kota yang sudah mendapat giliran festival pada putaran ini
+      shareCache: new Map(), // porsi medan per ruas rel (untuk perawatan rel)
       landmarks: [],     // landmark terpasang: { i (indeks LANDMARKS), x, y, city (kota terdekat saat dipasang) }
       lmPick: 0,         // landmark yang sedang dipilih di chip (bisa diganti dengan segitiga ▲ ▼)
       lmCity: new Map(), // id kota → Set indeks landmark yang mempengaruhinya
