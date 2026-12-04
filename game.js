@@ -2245,7 +2245,16 @@
         for (const L of ls) {
           const dot = document.createElement('i');
           dot.style.background = L.color;
-          dot.title = `Jalur ${L.name}`;
+          dot.title = `Jalur ${L.name} · klik untuk memilih jalur`;
+          // klik bulatan = pilih jalur itu (seperti chip jalur / baris di panel Jalur), bukan menuju kota
+          dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (blocked()) return;
+            const line = S.lines.find((l) => l.id === L.id);
+            if (!line) return;
+            selectLine(line);
+            if (!wideScreen()) setPanel(null); // di HP tutup panel supaya jalur terlihat
+          });
           cells[3].appendChild(dot);
         }
         if (!ls.length) cells[3].textContent = '–';
