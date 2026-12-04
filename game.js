@@ -2154,7 +2154,7 @@
     ratio: (a, b) => a.ratio - b.ratio,
     wait: (a, b) => a.c.wait.length - b.c.wait.length,
     lines: (a, b) => linesAt(a.c).length - linesAt(b.c).length,
-    level: (a, b) => a.c.size - b.c.size,
+    level: (a, b) => a.c.size - b.c.size || a.c.visits - b.c.visits, // seri level diurutkan menurut total kunjungan
     pop: (a, b) => a.c.pop - b.c.pop,
     name: (a, b) => a.c.name.localeCompare(b.c.name, 'id'),
   };
