@@ -112,12 +112,12 @@ Untuk aturan dengan pengecualian (Jawa → Sumatra), urutannya diundi 50-50 di a
   | IV | Kota Praja | 64 | 280 kunjungan |
   | V | Kotamadya | 128 | 600 kunjungan |
   | VI | Kota Besar | 192 | 1.240 kunjungan |
-  | VII | Metropolitan | 288 | 2.200 kunjungan |
-  | VIII | Megapolitan | 432 | 3.640 kunjungan |
-  | IX | Kota Global | 648 | 5.800 kunjungan · **maksimal 5 kota** |
-  | X | Kapital | 972 | 9.040 kunjungan · **hanya 1 kota** |
+  | VII | Metropolitan | 288 | 2.520 kunjungan |
+  | VIII | Megapolitan | 432 | 5.080 kunjungan |
+  | IX | Kota Global | 648 | 10.200 kunjungan · **maksimal 5 kota** |
+  | X | Kapital | 972 | 20.440 kunjungan · **hanya 1 kota** |
 
-  - Kapasitas berlipat 2× tiap level sampai melewati 100 (Kotamadya 128), lalu naik 1,5× tiap level. Selisih kunjungan untuk naik satu level = 5 × kapasitas level saat itu (mis. Dusun 8 → 40 kunjungan, Desa 16 → 80 kunjungan lagi, jadi total 120; Kota Besar 192 → 960 kunjungan lagi), sehingga ikut naik mengikuti kapasitas.
+  - Kapasitas berlipat 2× tiap level sampai melewati 100 (Kotamadya 128), lalu naik 1,5× tiap level. Total kunjungan untuk naik level tetap memakai rumus kapasitas berlipat 2×: selisih antarlevel = 5 × (8, 16, 32, 64, 128, 256, 512, 1024, 2048), jadi 40, 120, 280, 600, 1.240, 2.520, 5.080, 10.200, 20.440, walaupun kapasitas sebenarnya di atas 100 hanya naik 1,5×.
   - Kuota: kalau sudah ada 5 Kota Global, Megapolitan lain tetap Megapolitan walau kunjungannya cukup. Tooltip kotanya menulis "Kota Global sudah 5". Begitu salah satu Kota Global naik menjadi Kapital, kuotanya terbuka satu, dan Megapolitan yang kunjungannya sudah cukup naik pada kunjungan berikutnya. Kapital hanya boleh 1, jadi Kota Global lainnya berhenti di Kota Global.
   - Kampung tetap menghasilkan penumpang (60% dari laju normal). Kapasitasnya tercatat 0, tetapi untuk perhitungan kepuasan Kampung dianggap berkapasitas maksimal (kapasitas Kapital, 972), jadi praktis tidak menurunkan kepuasan. Level tidak turun lagi kalau jalurnya kemudian dibongkar.
   - Kampung, Dusun, dan Desa: penumpang menunggu ditampilkan sebagai titik di samping kota.

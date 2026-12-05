@@ -84,7 +84,8 @@
   const MAX_LEVEL = SIZE_NAME.length - 1;
   // total kunjungan untuk naik dari level i ke i+1 (selisih antarlevel = 5 × kapasitas level itu);
   // Kampung → Dusun bukan lewat kunjungan, tapi saat kota tersambung jalur
-  const GROW_AT = [0, 40, 120, 280, 600, 1240, 2200, 3640, 5800, 9040];
+  // dihitung dengan kapasitas berlipat 2× per level (8, 16, 32, …), bukan kapasitas sebenarnya yang di atas 100 naik 1,5×
+  const GROW_AT = [0, 40, 120, 280, 600, 1240, 2520, 5080, 10200, 20440];
   // jumlah maksimal kota per level dalam satu permainan: Kota Global paling banyak 3, Kapital hanya 1
   const LEVEL_LIMIT = { 9: 5, 10: 1 };
   const levelFull = (lv) => LEVEL_LIMIT[lv] !== undefined && S.cities.filter((c) => c.size === lv).length >= LEVEL_LIMIT[lv];
