@@ -72,10 +72,11 @@
   const MIN_ZOOM = 0.75;     // sedikit di bawah 1 supaya skala bisa dipertahankan saat panel bawah membesar/mengecil
   const LAST_MAP = GEO.LEVEL_REGIONS.length; // peta 1 = Sumatra, tiap peta menambah satu wilayah
   // Level kota 0..10. Level 0 (Kampung) = belum terhubung jalur, kapasitas 0: penumpang pertama saja sudah membuatnya penuh.
-  // Begitu tersambung, kota langsung menjadi Dusun (1); setelah itu kapasitas berlipat 2× tiap level.
+  // Begitu tersambung, kota langsung menjadi Dusun (1); setelah itu kapasitas berlipat 2× tiap level sampai melewati 100 (128),
+  // lalu naik 1,5× tiap level (192, 288, 432, 648, 972).
   // Hanya ukuran lingkaran yang membedakan level di peta.
   const SIZE_NAME = ['Kampung', 'Dusun', 'Desa', 'Distrik', 'Kota Praja', 'Kotamadya', 'Kota Besar', 'Metropolitan', 'Megapolitan', 'Kota Global', 'Kapital'];
-  const SIZE_CAP = [0, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+  const SIZE_CAP = [0, 8, 16, 32, 64, 128, 192, 288, 432, 648, 972];
   const SIZE_R = [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28];
   // bulatan kota level tertinggi diberi warna tipis: Megapolitan kuning 10%, Kota Global jingga 20%, Kapital merah 30%
   const tint = (rgb, a) => '#' + rgb.map((v) => Math.round(255 - (255 - v) * a).toString(16).padStart(2, '0')).join('');
@@ -83,7 +84,7 @@
   const MAX_LEVEL = SIZE_NAME.length - 1;
   // total kunjungan untuk naik dari level i ke i+1 (selisih antarlevel = 5 × kapasitas level itu);
   // Kampung → Dusun bukan lewat kunjungan, tapi saat kota tersambung jalur
-  const GROW_AT = [0, 40, 120, 280, 600, 1240, 2520, 5080, 10200, 20440];
+  const GROW_AT = [0, 40, 120, 280, 600, 1240, 2200, 3640, 5800, 9040];
   // jumlah maksimal kota per level dalam satu permainan: Kota Global paling banyak 3, Kapital hanya 1
   const LEVEL_LIMIT = { 9: 5, 10: 1 };
   const levelFull = (lv) => LEVEL_LIMIT[lv] !== undefined && S.cities.filter((c) => c.size === lv).length >= LEVEL_LIMIT[lv];
